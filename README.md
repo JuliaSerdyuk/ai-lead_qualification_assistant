@@ -12,27 +12,36 @@
 - флаг «требуется человек» + контакт клиента
 - журнал обработанных заявок с фильтрами
 
+## Демо и скриншоты
+
+**Целевая заявка:**
+
+![Целевая заявка](lead-target.jpg)
+
+**Нецелевая заявка:**
+
+![Нецелевая заявка](lead-non-target.jpg)
+
+**Неясная заявка:**
+
+![Неясная заявка](lead-unclear.jpg)
+
+**Запись обработки заявки:**
+
+![Демо обработки](demo.gif)
+
 ## Стек
 
 Node.js · Express · GigaChat API (Sber) · ванильный JS (single-file frontend) · localStorage для журнала
 
 ## Запуск
 
-1. Скопируй `.env.example` → `.env`, заполни ключи из [консоли GigaChat](https://developers.sber.ru/portal/products/gigachat-api)
+Требуется Node.js 18+.
+
+1. `git clone https://github.com/JuliaSerdyuk/ai-lead_qualification_assistant.git` и `cd ai-lead_qualification_assistant`
 2. `npm install`
-3. `npm start` → http://localhost:3000
+3. Скопируй `.env.example` → `.env`, заполни ключи из [консоли GigaChat](https://developers.sber.ru/portal/products/gigachat-api)
+4. Запуск на Windows (цепочка сертификатов GigaChat не входит в доверенное хранилище Node): `$env:NODE_TLS_REJECT_UNAUTHORIZED="0"; npm start`
+5. Открой http://localhost:3000
 
-## Демо & Скриншоты
-
-![целевой](lead-target.jpg)
-![нецелевой](lead-non-target.jpg)
-![неясно](lead-unclear.jpg)
-![Демо](demo.gif)
-
-## Архив кейсов
-
-- [ИИ-ассистент для компании по установке окон](docs/case-windows-assistant.md) — диалог на Qwen + Suvvy + Google Calendar; 78% обращений без человека, 42% конверсия в запись на замер.
-
-## Лицензия
-
-MIT
+## Структура проекта
