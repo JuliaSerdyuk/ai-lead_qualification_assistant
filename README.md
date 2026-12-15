@@ -24,9 +24,10 @@ Node.js · Express · GigaChat API (Sber) · ванильный JS (single-file 
 
 ## Скриншоты
 
-![целевой](screenshots/lead-target.png)
-![нецелевой](screenshots/lead-non-target.png)
-![неясно](screenshots/lead-unclear.png)
+![целевой](lead-target.jpeg)
+![нецелевой](lead-non-target.jpeg)
+![неясно](lead-unclear.jpeg)
+![Демо](demo.gif)
 
 ## Архив кейсов
 
