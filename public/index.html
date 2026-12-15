@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>AI-помощник обработки заявок</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f4efe6;color:#22201a;margin:0;padding:0}
+header{background:#12312b;color:#f6f1e7;padding:16px 22px;border-bottom:3px solid #c9862f;display:flex;align-items:center;gap:16px}
+h1{font-family:Georgia,serif;margin:0;font-size:1.3rem}
+main{max-width:1240px;margin:0 auto;padding:24px;display:grid;grid-template-columns:400px 1fr;gap:24px}
+.card{background:#fffdf8;border:1px solid #e3d9c6;border-radius:12px;padding:18px;margin-bottom:16px}
+.tag{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#c9862f;font-weight:700;margin-bottom:8px;display:block}
+.frow{margin-bottom:10px}
+label{display:block;font-size:.75rem;font-weight:700;color:#2b6355;margin-bottom:4px}
+input,textarea{width:100%;border:1px solid #e3d9c6;border-radius:8px;padding:10px;font:inherit;box-sizing:border-box;background:#fbf7ee}
+textarea{min-height:140px;resize:vertical}
+button{border:none;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn-primary{background:#c9862f;color:#fff}
+.btn-ghost{background:transparent;border:1px solid #e3d9c6;color:#1d4a41}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid #e3d9c6;background:#fffdf8;border-radius:999px;padding:5px 12px;font-size:.78rem;cursor:pointer}
+.sec{background:#fffdf8;border:1px solid #e3d9c6;border-radius:12px;padding:16px;margin-bottom:12px}
+.big{font-family:Georgia,serif;font-size:1.2rem;font-weight:700;color:#12312b}
+.badge{display:inline-block;font-weight:800;padding:6px 16px;border-radius:999px;font-size:.9rem}
+.b-ok{background:#e2f3e8;color:#1e7f4f}.b-bad{background:#f7e3e0;color:#b3372e}
+.b-warn{background:#f8ecd4;color:#b97e12}.b-info{background:#e2ecf7;color:#2b6cb0}
+.row{display:grid;grid-template-columns:180px 1fr;gap:10px;padding:8px;background:#fbf7ee;border-radius:8px;margin-bottom:6px}
+.row .k{font-size:.75rem;font-weight:700;color:#2b6355;text-transform:uppercase}
+.chip-warn{background:#f8ecd4;color:#b97e12;border-radius:999px;padding:5px 12px;font-size:.8rem;display:inline-block;margin:3px}
+.banner{background:#f8ecd4;border:1px solid #b97e12;border-radius:10px;padding:12px}
+.draft{border-left:3px solid #c9862f;background:#fbf7ee;padding:12px;white-space:pre-wrap;font-size:.9rem}
+.step{background:#e2ecf7;border:1px solid #2b6cb0;padding:10px;border-radius:8px}
+.hist-item{padding:8px;border:1px solid #e3d9c6;border-radius:8px;margin-bottom:6px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.hist-item .co{flex:1;font-weight:600}
+.hist-item .ts{font-size:.7rem;color:#6f6a5e}
+.mini{font-size:.65rem;font-weight:800;padding:2px 8px;border-radius:999px}
+.m-ok{background:#e2f3e8;color:#1e7f4f}.m-bad{background:#f7e3e0;color:#b3372e}
+.m-warn{background:#f8ecd4;color:#b97e12}
+.muted{color:#6f6a5e;font-size:.85rem}
+.err{border:1px solid #b3372e;background:#f7e3e0;border-radius:12px;padding:20px;text-align:center}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+</style>
+</head>
+<body>
+<header><h1>AI-помощник обработки заявок</h1></header>
+<main>
+  <div>
+    <div class="card">
+      <span class="tag">Входящая заявка</span>
+      <div class="frow"><label>Имя</label><input id="fName" type="text" placeholder="Ирина"></div>
+      <div class="frow"><label>Телефон</label><input id="fPhone" type="tel" placeholder="+7 916 123-45-67"></div>
+      <div class="frow"><label>Текст заявки</label><textarea id="txt" placeholder="Вставьте текст заявки…"></textarea></div>
+      <div class="presets" id="presets"></div>
+      <button class="btn-primary" id="btnRun">Обработать заявку</button>
+      <button class="btn-ghost" id="btnNew">Новая</button>
+    </div>
+    <div class="card">
+      <span class="tag">Журнал</span>
+      <div class="presets" id="histFilters"></div>
+      <div id="histList"></div>
+    </div>
+  </div>
+  <div id="dossier"><div class="sec muted">Заявка ещё не обработана</div></div>
+</main>
+<script>
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var PRESETS=[
+ {label:'Пример 1 · целевой',name:'Ирина',phone:'+7 916 123-45-67',text:'Здравствуйте! Я офис-менеджер «Альфа-Логистик». Переезжаем в офис на 40 мест, нужны столы, кресла, шкафы. Бюджет 1,5 млн. Пришлите КП.'},
+ {label:'Пример 2 · нецелевой',name:'Игорь',phone:'+7 903 555-12-34',text:'Частное лицо, нужен один стул для дома, бюджет 5 тыс. Есть розница?'},
+ {label:'Пример 3 · неясно',name:'Анна',phone:'+7 926 000-11-22',text:'Здравствуйте. Интересует мебель. Пришлите прайс.'}
+];
+var LS='leadHistory.v2';
+var history=JSON.parse(localStorage.getItem(LS)||'[]'), filter='all', current=null;
+function save(){localStorage.setItem(LS,JSON.stringify(history.slice(0,30)))}
+function leadClass(t){t=String(t||'').toLowerCase();return t==='целевой'?'ok':t==='нецелевой'?'bad':t==='неясно'?'warn':'info'}
+function itemText(it){if(it==null)return'';if(typeof it==='string')return it;if(it.type||it.value)return[it.type,it.value].filter(Boolean).join(': ');return JSON.stringify(it)}
+function shake(el,msg){el.classList.add('shake');setTimeout(function(){el.classList.remove('shake')},400);alert(msg);el.focus()}
+function renderResult(r){
+  current=r;
+  var lc=leadClass(r.lead_type);
+  var key=(r.key_data||[]).map(function(it){return'<div class="row"><span class="k">'+esc(it.type||'данные')+'</span><span>'+esc(itemText(it.value||it))+'</span></div>'}).join('')||'<div class="muted">Нет данных</div>';
+  var miss=(r.missing_data||[]).length?'<div>'+r.missing_data.map(function(x){return'<span class="chip-warn">'+esc(itemText(x))+'</span>'}).join('')+'</div>':'<div class="muted">Пробелов нет</div>';
+  var step=r.next_step||'Проверить заявку вручную';
+  var reason=String(r.human_reason||'').trim();
+  var human=r.needs_human?'<div class="banner"><b>Требуется человек:</b> '+esc(reason||'Причина не указана')+'</div>':'<div class="muted">Ручная проверка: не требуется</div>';
+  var draft=r.reply_draft?'<div class="draft">'+esc(r.reply_draft)+'</div><button class="btn-ghost" onclick="copyDraft()">Копировать черновик</button>':'<div class="muted">Черновик не сформирован</div>';
+  var contact='';
+  if(r.contact_name||r.contact_phone){contact='<div class="sec"><span class="tag">Контакт</span><div class="row"><span class="k">Имя</span><span>'+esc(r.contact_name||'—')+'</span></div><div class="row"><span class="k">Телефон</span><span>'+esc(r.contact_phone||'—')+'</span></div><button class="btn-ghost" onclick="copyContact()">Копировать контакт</button></div>'}
+  $('#dossier').innerHTML=
+    '<div class="sec"><span class="tag">Компания</span><div class="big">'+esc(r.company||'Не указана')+'</div></div>'+
+    '<div class="sec"><span class="tag">Тип лида</span><span class="badge b-'+lc+'">'+esc(r.lead_type||'неясно')+'</span></div>'+contact+
+    '<div class="sec"><span class="tag">Суть</span>'+esc(r.summary||'—')+'</div>'+
+    '<div class="sec"><span class="tag">Известные данные</span>'+key+'</div>'+
+    '<div class="sec"><span class="tag">Чего не хватает</span>'+miss+'</div>'+
+    '<div class="sec"><span class="tag">Следующий шаг</span><div class="step">'+esc(step)+'</div></div>'+
+    '<div class="sec"><span class="tag">Ручная проверка</span>'+human+'</div>'+
+    '<div class="sec"><span class="tag">Черновик ответа</span>'+draft+'</div>';
+}
+function renderHistory(){
+  var c={all:history.length,ok:0,bad:0,warn:0};
+  history.forEach(function(h){var x=leadClass(h.lead_type);if(c[x]!=null)c[x]++});
+  $('#histFilters').innerHTML=[['all','Все'],['ok','Целевые'],['bad','Нецелевые'],['warn','Неясные']].map(function(f){return'<span class="chip'+(filter===f[0]?' on':'')+'" onclick="setFilter(\''+f[0]+'\')">'+f[1]+' · '+c[f[0]]+'</span>'}).join(' ');
+  var list=history.filter(function(h){return filter==='all'||leadClass(h.lead_type)===filter});
+  $('#histList').innerHTML=list.length?list.map(function(h){return'<div class="hist-item" onclick="openHist('+h.id+')"><span class="mini m-'+leadClass(h.lead_type)+'">'+esc(h.lead_type)+'</span><span class="co">'+esc(h.company)+'</span><span class="ts">'+esc(h.ts)+'</span></div>'}).join(''):'<div class="muted">Пока пусто</div>';
+}
+function copyText(t){navigator.clipboard.writeText(t).then(function(){alert('Скопировано')})}
+window.copyDraft=function(){if(current&&current.reply_draft)copyText(current.reply_draft)};
+window.copyContact=function(){if(current)copyText((current.contact_name||'')+' '+(current.contact_phone||''))};
+window.setFilter=function(f){filter=f;renderHistory()};
+window.openHist=function(id){var h=history.find(function(x){return x.id===id});if(!h)return;$('#fName').value=h.name||'';$('#fPhone').value=h.phone||'';$('#txt').value=h.text||'';renderResult(h.result)};
+window.delHist=function(id){history=history.filter(function(h){return h.id!==id});save();renderHistory()};
+async function submit(){
+  var name=$('#fName').value.trim(),phone=$('#fPhone').value.trim(),text=$('#txt').value.trim();
+  if(!name){shake($('#fName'),'Укажите имя');return}
+  if(!/^[\d+()\-\s]{6,20}$/.test(phone)){shake($('#fPhone'),'Некорректный телефон');return}
+  if(!text){shake($('#txt'),'Вставьте текст заявки');return}
+  var b=$('#btnRun');b.disabled=true;b.textContent='Обрабатываю…';
+  $('#dossier').innerHTML='<div class="sec muted">Запрос к GigaChat…</div>';
+  try{
+    var res=await fetch('/api/process',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,phone:phone,text:text})});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    var r=await res.json();
+    renderResult(r);
+    history.unshift({id:Date.now(),ts:new Date().toLocaleString('ru-RU'),company:r.company||'Без названия',lead_type:r.lead_type||'неясно',name:name,phone:phone,text:text,result:r});
+    save();renderHistory();
+  }catch(e){
+    $('#dossier').innerHTML='<div class="err"><h3>Ошибка</h3><p>'+esc(e.message)+'</p><button class="btn-primary" onclick="submit()">Повторить</button></div>';
+  }finally{b.disabled=false;b.textContent='Обработать заявку'}
+}
+$('#btnRun').addEventListener('click',submit);
+$('#btnNew').addEventListener('click',function(){$('#fName').value='';$('#fPhone').value='';$('#txt').value='';$('#dossier').innerHTML='<div class="sec muted">Заявка ещё не обработана</div>'});
+$('#txt').addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();submit()}});
+$('#presets').innerHTML=PRESETS.map(function(p,i){return'<span class="chip" onclick="loadPreset('+i+')">'+esc(p.label)+'</span>'}).join('');
+window.loadPreset=function(i){var p=PRESETS[i];$('#fName').value=p.name;$('#fPhone').value=p.phone;$('#txt').value=p.text};
+renderHistory();
+</script>
+</body>
+</html>
