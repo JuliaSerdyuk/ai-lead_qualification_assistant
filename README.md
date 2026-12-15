@@ -40,8 +40,25 @@ Node.js · Express · GigaChat API (Sber) · ванильный JS (single-file 
 
 1. `git clone https://github.com/JuliaSerdyuk/ai-lead_qualification_assistant.git` и `cd ai-lead_qualification_assistant`
 2. `npm install`
-3. Скопируй `.env.example` → `.env`, заполни ключи из [консоли GigaChat](https://developers.sber.ru/portal/products/gigachat-api)
-4. Запуск на Windows (цепочка сертификатов GigaChat не входит в доверенное хранилище Node): `$env:NODE_TLS_REJECT_UNAUTHORIZED="0"; npm start`
+3. Скопируй `.env.example` в `.env` и заполни ключи из консоли GigaChat
+4. Запуск на Windows: `$env:NODE_TLS_REJECT_UNAUTHORIZED="0"; npm start`
 5. Открой http://localhost:3000
 
 ## Структура проекта
+
+- `server.js` — Express: OAuth, запрос к GigaChat, нормализация JSON
+- `public/index.html` — интерфейс: форма, досье заявки, журнал
+- `.env.example` — шаблон ключей без секретов
+- `.gitignore` — исключает node_modules и .env из Git
+- `LICENSE` — лицензия MIT
+- `docs/` — архив кейсов
+- `lead-target.jpg`, `lead-non-target.jpg`, `lead-unclear.jpg` — скриншоты трёх типов заявок
+- `demo.gif` — запись обработки заявки
+
+## Архив кейсов
+
+- [ИИ-ассистент для компании по установке окон](docs/case-windows-assistant.md) — диалог на Qwen + Suvvy + Google Calendar; 78% обращений без человека, 42% конверсия в запись на замер.
+
+## Лицензия
+
+[MIT](LICENSE)
