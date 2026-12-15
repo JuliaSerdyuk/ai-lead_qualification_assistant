@@ -22,7 +22,7 @@ Node.js · Express · GigaChat API (Sber) · ванильный JS (single-file 
 2. `npm install`
 3. `npm start` → http://localhost:3000
 
-## Скриншоты
+## Демо & Скриншоты
 
 ![целевой](lead-target.jpeg)
 ![нецелевой](lead-non-target.jpeg)
